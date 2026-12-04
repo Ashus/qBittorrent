@@ -150,6 +150,7 @@ void UIThemeManager::setColorScheme(const ColorScheme value)
         return;
 
     m_colorSchemeSetting = value;
+    applyColorScheme();
 }
 
 void UIThemeManager::applyColorScheme() const
@@ -287,6 +288,15 @@ QColor UIThemeManager::getColor(const QString &id) const
 {
     const QColor color = m_themeSource->getColor(id, (isDarkTheme() ? ColorMode::Dark : ColorMode::Light));
     return color;
+}
+
+void UIThemeManager::reloadDefaultThemeColors()
+{
+    if (dynamic_cast<DefaultThemeSource *>(m_themeSource.get()))
+    {
+        m_themeSource = std::make_unique<DefaultThemeSource>();
+        emit themeChanged();
+    }
 }
 
 #ifdef Q_OS_WIN

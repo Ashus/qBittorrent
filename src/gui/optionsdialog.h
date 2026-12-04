@@ -39,6 +39,7 @@
 class QListWidgetItem;
 
 class AdvancedSettings;
+class UIThemeDialog;
 
 // actions on double-click on torrents
 enum DoubleClickAction
@@ -207,6 +208,7 @@ private:
     SettingValue<int> m_storeLastViewedPage;
 
     QPushButton *m_applyButton = nullptr;
+    UIThemeDialog *m_pendingUIThemeChanges = nullptr;
 
     AdvancedSettings *m_advancedSettings = nullptr;
 
