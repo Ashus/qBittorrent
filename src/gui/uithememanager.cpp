@@ -102,7 +102,9 @@ UIThemeManager::UIThemeManager()
     applyColorScheme();
 #endif
 
-    connect(QApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &UIThemeManager::onColorSchemeChanged);
+    // Qt emits colorSchemeChanged before updating the application palette.
+    connect(QApplication::styleHints(), &QStyleHints::colorSchemeChanged, this
+            , &UIThemeManager::onColorSchemeChanged, Qt::QueuedConnection);
 
     if (m_useCustomTheme)
     {
