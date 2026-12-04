@@ -45,6 +45,7 @@
 #include "base/utils/fs.h"
 #include "base/utils/io.h"
 #include "uithemecommon.h"
+#include "uithememanager.h"
 #include "utils.h"
 
 #include "ui_uithemedialog.h"
@@ -223,7 +224,7 @@ private:
     Path m_currentPath;
 };
 
-UIThemeDialog::UIThemeDialog(QWidget *parent)
+UIThemeDialog::UIThemeDialog(QWidget *parent, const UIThemeDialog *pendingChanges)
     : QDialog(parent)
     , m_ui {new Ui::UIThemeDialog}
     , m_storeDialogSize {SETTINGS_KEY(u"Size"_s)}
@@ -237,8 +238,8 @@ UIThemeDialog::UIThemeDialog(QWidget *parent)
     connect(m_ui->buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(m_ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
-    loadColors();
-    loadIcons();
+    loadColors(pendingChanges);
+    loadIcons(pendingChanges);
 
     if (const QSize dialogSize = m_storeDialogSize; dialogSize.isValid())
         resize(dialogSize);
@@ -250,24 +251,25 @@ UIThemeDialog::~UIThemeDialog()
     delete m_ui;
 }
 
-void UIThemeDialog::accept()
+bool UIThemeDialog::saveChanges()
 {
-    QDialog::accept();
-
     bool hasError = false;
-    if (!storeColors())
+    if (storeColors())
+        UIThemeManager::instance()->reloadDefaultThemeColors();
+    else
         hasError = true;
     if (!storeIcons())
         hasError = true;
 
     if (hasError)
     {
-        QMessageBox::critical(this, tr("UI Theme Configuration.")
+        QMessageBox::critical(parentWidget(), tr("UI Theme Configuration.")
                 , tr("The UI Theme changes could not be fully applied. The details can be found in the Log."));
     }
+    return !hasError;
 }
 
-void UIThemeDialog::loadColors()
+void UIThemeDialog::loadColors(const UIThemeDialog *pendingChanges)
 {
     const QHash<QString, UIThemeColor> defaultColors = defaultUIThemeColors();
     const QList<QString> colorIDs = std::invoke([](auto &&list) { list.sort(); return list; }, defaultColors.keys());
@@ -278,11 +280,15 @@ void UIThemeDialog::loadColors()
 
         const UIThemeColor &defaultColor = defaultColors.value(id);
 
-        auto *lightColorWidget = new ColorWidget(m_defaultThemeSource.getColor(id, ColorMode::Light), defaultColor.light, this);
+        const QColor lightColor = pendingChanges ? pendingChanges->m_lightColorWidgets.value(id)->currentColor()
+                : m_defaultThemeSource.getColor(id, ColorMode::Light);
+        auto *lightColorWidget = new ColorWidget(lightColor, defaultColor.light, this);
         m_lightColorWidgets.insert(id, lightColorWidget);
         m_ui->colorsLayout->addWidget(lightColorWidget, row, 2);
 
-        auto *darkColorWidget = new ColorWidget(m_defaultThemeSource.getColor(id, ColorMode::Dark), defaultColor.dark, this);
+        const QColor darkColor = pendingChanges ? pendingChanges->m_darkColorWidgets.value(id)->currentColor()
+                : m_defaultThemeSource.getColor(id, ColorMode::Dark);
+        auto *darkColorWidget = new ColorWidget(darkColor, defaultColor.dark, this);
         m_darkColorWidgets.insert(id, darkColorWidget);
         m_ui->colorsLayout->addWidget(darkColorWidget, row, 4);
 
@@ -290,7 +296,7 @@ void UIThemeDialog::loadColors()
     }
 }
 
-void UIThemeDialog::loadIcons()
+void UIThemeDialog::loadIcons(const UIThemeDialog *pendingChanges)
 {
     const QSet<QString> defaultIcons = defaultUIThemeIcons();
     const QList<QString> iconIDs = std::invoke([](auto &&list) { list.sort(); return list; }
@@ -303,12 +309,16 @@ void UIThemeDialog::loadIcons()
         if (id == u"qbittorrent-tray-mono")
             qDebug() << id;
 
-        auto *lightIconWidget = new IconWidget(m_defaultThemeSource.getIconPath(id, ColorMode::Light)
+        const Path lightIcon = pendingChanges ? pendingChanges->m_lightIconWidgets.value(id)->currentPath()
+                : m_defaultThemeSource.getIconPath(id, ColorMode::Light);
+        auto *lightIconWidget = new IconWidget(lightIcon
                 , m_defaultThemeSource.getDefaultIconPath(id, ColorMode::Light), this);
         m_lightIconWidgets.insert(id, lightIconWidget);
         m_ui->iconsLayout->addWidget(lightIconWidget, row, 2);
 
-        auto *darkIconWidget = new IconWidget(m_defaultThemeSource.getIconPath(id, ColorMode::Dark)
+        const Path darkIcon = pendingChanges ? pendingChanges->m_darkIconWidgets.value(id)->currentPath()
+                : m_defaultThemeSource.getIconPath(id, ColorMode::Dark);
+        auto *darkIconWidget = new IconWidget(darkIcon
                 , m_defaultThemeSource.getDefaultIconPath(id, ColorMode::Dark), this);
         m_darkIconWidgets.insert(id, darkIconWidget);
         m_ui->iconsLayout->addWidget(darkIconWidget, row, 4);

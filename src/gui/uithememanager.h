@@ -74,6 +74,7 @@ public:
     QPixmap getScaledPixmap(const QString &iconId, int height) const;
 
     QColor getColor(const QString &id) const;
+    void reloadDefaultThemeColors();
 
 #ifdef Q_OS_WIN
     void updateSystemColorMode();

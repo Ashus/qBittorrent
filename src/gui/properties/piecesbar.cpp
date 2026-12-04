@@ -120,6 +120,12 @@ PiecesBar::PiecesBar(QWidget *parent)
 {
     setMouseTracking(true);
     updateColorsImpl();
+
+    connect(UIThemeManager::instance(), &UIThemeManager::themeChanged, this, [this]
+    {
+        updateColors();
+        redraw();
+    });
 }
 
 void PiecesBar::setTorrent(const BitTorrent::Torrent *torrent)
@@ -209,10 +215,9 @@ void PiecesBar::paintEvent(QPaintEvent *)
 void PiecesBar::redraw()
 {
     if (const QImage image = renderImage(); !image.isNull())
-    {
         m_image = image;
-        update();
-    }
+
+    update();
 }
 
 QColor PiecesBar::backgroundColor() const

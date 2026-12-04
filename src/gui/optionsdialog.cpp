@@ -410,8 +410,16 @@ void OptionsDialog::loadBehaviorTabOptions()
     });
     connect(m_ui->buttonCustomizeUITheme, &QPushButton::clicked, this, [this]
     {
-        auto *dialog = new UIThemeDialog(this);
-        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        auto *dialog = new UIThemeDialog(this, m_pendingUIThemeChanges);
+        connect(dialog, &QDialog::accepted, this, [this, dialog]
+        {
+            if (m_pendingUIThemeChanges)
+                m_pendingUIThemeChanges->deleteLater();
+
+            m_pendingUIThemeChanges = dialog;
+            enableApplyButton();
+        });
+        connect(dialog, &QDialog::rejected, dialog, &QObject::deleteLater);
         dialog->open();
     });
 
@@ -1854,6 +1862,15 @@ bool OptionsDialog::applySettings()
     }
 #endif
 
+    if (m_pendingUIThemeChanges)
+    {
+        if (!m_pendingUIThemeChanges->saveChanges())
+            return false;
+
+        m_pendingUIThemeChanges->deleteLater();
+        m_pendingUIThemeChanges = nullptr;
+    }
+
     saveOptions();
     return true;
 }
@@ -1991,9 +2008,9 @@ void OptionsDialog::initializeColorSchemeOptions()
 #else
     m_ui->labelColorScheme->hide();
     m_ui->comboColorScheme->hide();
-    m_ui->layoutStyle->removeWidget(m_ui->labelColorScheme);
-    m_ui->layoutStyle->removeWidget(m_ui->comboColorScheme);
-    m_ui->layoutStyle->removeItem(m_ui->spacerColorScheme);
+    m_ui->layoutColorScheme->removeWidget(m_ui->labelColorScheme);
+    m_ui->layoutColorScheme->removeWidget(m_ui->comboColorScheme);
+    m_ui->layoutColorScheme->removeItem(m_ui->spacerColorScheme);
 #endif
 }
 

@@ -135,9 +135,9 @@
             <item>
              <widget class="QGroupBox" name="UISettingsBox">
               <property name="title">
-               <string>Interface</string>
-              </property>
-              <layout class="QVBoxLayout" name="UISettingsBoxLayout">
+                <string>Interface</string>
+               </property>
+               <layout class="QVBoxLayout" name="UISettingsBoxLayout">
                <item>
                 <widget class="QLabel" name="labelRestartRequired">
                  <property name="font">
@@ -196,35 +196,12 @@
                      <italic>true</italic>
                     </font>
                    </property>
-                  </widget>
-                 </item>
-                 <item row="1" column="0">
-                  <widget class="QLabel" name="labelColorScheme">
-                   <property name="text">
-                    <string>Color scheme:</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item row="1" column="1">
-                  <widget class="QComboBox" name="comboColorScheme"/>
-                 </item>
-                 <item row="1" column="2">
-                  <spacer name="spacerColorScheme">
-                   <property name="orientation">
-                    <enum>Qt::Orientation::Horizontal</enum>
-                   </property>
-                   <property name="sizeHint" stdset="0">
-                    <size>
-                     <width>40</width>
-                     <height>20</height>
-                    </size>
-                   </property>
-                  </spacer>
-                 </item>
-                </layout>
-               </item>
-               <item>
-                <widget class="QGroupBox" name="checkUseCustomTheme">
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="QGroupBox" name="checkUseCustomTheme">
                  <property name="title">
                   <string>Use custom UI Theme</string>
                  </property>
@@ -253,16 +230,52 @@
                 </widget>
                </item>
                <item>
-                <widget class="QPushButton" name="buttonCustomizeUITheme">
-                 <property name="sizePolicy">
-                  <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                   <horstretch>0</horstretch>
-                   <verstretch>0</verstretch>
-                  </sizepolicy>
+                <widget class="QFrame" name="liveThemeSettings">
+                 <property name="frameShape">
+                  <enum>QFrame::Shape::StyledPanel</enum>
                  </property>
-                 <property name="text">
-                  <string>Customize UI Theme...</string>
-                 </property>
+                 <layout class="QVBoxLayout" name="layoutLiveThemeSettings">
+                  <item>
+                    <layout class="QGridLayout" name="layoutColorScheme">
+                     <item row="0" column="0">
+                     <widget class="QLabel" name="labelColorScheme">
+                      <property name="text">
+                       <string>Color scheme:</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="0" column="1">
+                     <widget class="QComboBox" name="comboColorScheme"/>
+                    </item>
+                    <item row="0" column="2">
+                     <spacer name="spacerColorScheme">
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                      <property name="sizeHint" stdset="0">
+                       <size>
+                        <width>40</width>
+                        <height>20</height>
+                       </size>
+                      </property>
+                     </spacer>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="buttonCustomizeUITheme">
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="text">
+                     <string>Customize UI Theme...</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
                 </widget>
                </item>
               </layout>
