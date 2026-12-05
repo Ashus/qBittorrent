@@ -398,6 +398,17 @@ void Preferences::setTorrentContentDragEnabled(const bool enabled)
     setValue(u"Preferences/General/TorrentContentDragEnabled"_s, enabled);
 }
 
+bool Preferences::prioritizeFirstLastPiecesByDefault() const
+{
+    return value(u"Preferences/Downloads/PrioritizeFirstLastPiecesByDefault"_s, false);
+}
+
+void Preferences::setPrioritizeFirstLastPiecesByDefault(const bool enabled)
+{
+    if (enabled != prioritizeFirstLastPiecesByDefault())
+        setValue(u"Preferences/Downloads/PrioritizeFirstLastPiecesByDefault"_s, enabled);
+}
+
 bool Preferences::isStatusbarDisplayed() const
 {
     return value(u"Preferences/General/StatusbarDisplayed"_s, true);

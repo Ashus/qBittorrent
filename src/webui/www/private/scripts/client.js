@@ -173,7 +173,7 @@ window.qBittorrent.Client ??= (() => {
         const { shared = false, engines, totalSize } = options;
         const isFirefox = navigator.userAgent.includes("Firefox");
         const isSafari = navigator.userAgent.includes("AppleWebKit") && !navigator.userAgent.includes("Chrome");
-        let height = shared ? 625 : 855;
+        let height = shared ? 625 : 880;
         if (isSafari)
             height -= 40;
         else if (isFirefox)

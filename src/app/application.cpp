@@ -224,8 +224,11 @@ namespace
         if (addTorrentParams.sequential)
             result.append(PARAM_SEQUENTIAL);
 
-        if (addTorrentParams.firstLastPiecePriority)
-            result.append(PARAM_FIRSTLASTPIECEPRIORITY);
+        if (addTorrentParams.firstLastPiecePriority.has_value())
+        {
+            result.append(*addTorrentParams.firstLastPiecePriority ? PARAM_FIRSTLASTPIECEPRIORITY
+                    : bindParamValue(PARAM_FIRSTLASTPIECEPRIORITY, u"0"));
+        }
 
         if (params.skipDialog.has_value())
             result.append(bindParamValue(PARAM_SKIPDIALOG, (*params.skipDialog ? u"1" : u"0")));
@@ -279,7 +282,7 @@ namespace
 
             if (paramName == PARAM_FIRSTLASTPIECEPRIORITY)
             {
-                addTorrentParams.firstLastPiecePriority = true;
+                addTorrentParams.firstLastPiecePriority = paramValue.isEmpty() || (paramValue.toInt() != 0);
                 continue;
             }
 

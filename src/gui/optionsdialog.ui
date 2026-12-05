@@ -1067,6 +1067,9 @@
                 </widget>
                </item>
                <item>
+                <widget class="QCheckBox" name="checkPrioritizeFirstLastPieces"/>
+               </item>
+               <item>
                 <widget class="QCheckBox" name="checkAddStopped">
                  <property name="toolTip">
                   <string>The torrent will be added to download list in a stopped state</string>

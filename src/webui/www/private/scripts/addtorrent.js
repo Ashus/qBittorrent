@@ -94,6 +94,7 @@ window.qBittorrent.AddTorrent ??= (() => {
         defaultTempPathEnabled = pref.temp_path_enabled;
         document.getElementById("startTorrent").checked = !pref.add_stopped_enabled;
         document.getElementById("addToTopOfQueue").checked = pref.add_to_top_of_queue;
+        document.getElementById("firstLastPiecePrio").checked = pref.prioritize_first_last_pieces_by_default;
 
         const autoTMM = document.getElementById("autoTMM");
         if (pref.auto_tmm_enabled) {
@@ -378,6 +379,7 @@ window.qBittorrent.AddTorrent ??= (() => {
         const form = document.getElementById("uploadForm");
         form.querySelector("button[type=submit]").disabled = true;
         const baseFormData = new FormData(form);
+        baseFormData.set("firstLastPiecePrio", String(document.getElementById("firstLastPiecePrio").checked));
 
         // group URLs by engine
         const groupedByEngine = new Map();
